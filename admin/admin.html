@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ragini Candles — Admin (local tool, NOT public)</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0;background:#14101f;color:#f2eefb}
+  header{background:#2a1745;padding:18px 22px;border-bottom:3px solid #d4af37}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;color:#e8d9a0}
+  .wrap{max-width:920px;margin:0 auto;padding:20px}
+  .warn{background:#3a2410;border:1px solid #d4af37;border-radius:10px;padding:14px 16px;margin:16px 0}
+  .warn b{color:#ffd76a}
+  .card{background:#1e1830;border:1px solid #463a63;border-radius:12px;padding:16px;margin:16px 0}
+  .card h2{margin:0 0 4px;font-size:18px;color:#ffd76a}
+  .card p{margin:4px 0 12px;color:#cfc6e4;font-size:14px}
+  label{display:block;font-size:13px;color:#cfc6e4;margin:10px 0 4px}
+  input[type=text],input[type=number],input[type=url],textarea,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #5a4d80;background:#120e1d;color:#fff;font-size:14px}
+  textarea{min-height:64px;resize:vertical}
+  button{background:#d4af37;color:#1a1206;border:0;border-radius:8px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;margin:6px 8px 6px 0}
+  button.ghost{background:transparent;color:#ffd76a;border:1px solid #d4af37}
+  button.danger{background:#7a1f1f;color:#fff}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+  .item{border:1px solid #463a63;border-radius:10px;padding:12px;margin:10px 0;background:#191430}
+  .item h3{margin:0 0 6px;font-size:15px}
+  .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .muted{color:#9d93b8;font-size:13px}
+  .ok{color:#7ddb8a}.bad{color:#ff9a9a}
+  pre{background:#120e1d;border:1px solid #463a63;border-radius:10px;padding:12px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+  .hidden{display:none}
+  .pill{display:inline-block;background:#2a1745;border:1px solid #d4af37;border-radius:20px;padding:2px 10px;font-size:12px;color:#ffd76a;margin-left:8px}
+  .switch{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:700}
+  .switch input{width:24px;height:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ragini Candles — Admin Panel</h1>
+  <p>Local tool only. This folder is NEVER deployed to hosting and NEVER linked from the public site.</p>
+</header>
+<div class="wrap">
+
+  <div class="warn">
+    <b>READ THIS FIRST — how updates work (static site, no server):</b>
+    <ol>
+      <li>Load your current <code>public/index.html</code> below (file picker, or open this page from a local server and it loads by itself).</li>
+      <li>Edit anything with the forms — products, prices, discount slabs, festival banner, seasonal collections (Diwali/Christmas/Wedding/Rakhi) on/off, order form on/off + heading, factory video link, map, contact numbers.</li>
+      <li>Click <b>“Download updated index.html”</b>.</li>
+      <li>Replace <code>public/index.html</code> in GitHub (upload over the old one) and commit.</li>
+      <li>Netlify redeploys automatically — the live site updates in 1–2 minutes.</li>
+    </ol>
+    <p><b>Saving in the browser alone does NOT update the public site.</b> There is NO password on this page on purpose — a password written in JavaScript is NOT real security. The real protection is: this admin folder is simply not on the public internet. Keep it on your own computer and in a <b>private</b> GitHub repo only.</p>
+    <p><b>Note:</b> when you download an updated index.html, the SITE_DATA block is regenerated from your edits — the original Hindi comments <i>inside</i> that block are replaced by a short note. The site works exactly the same. If you want to keep the comments, edit SITE_DATA by hand in index.html instead (see README.md).</p>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <h2>Step 1 — Load the site file</h2>
+    <p>Pick <code>public/index.html</code> from the website folder.</p>
+    <div class="flex">
+      <input type="file" id="fileInput" accept=".html">
+      <button id="btnFetch" class="ghost" type="button">Try loading ../public/index.html</button>
+      <span id="loadStatus" class="muted">No file loaded yet.</span>
+    </div>
+  </div>
+
+  <div id="editor" class="hidden">
+    <div class="card">
+      <h2>Step 2 — Edit</h2>
+      <p>Change what you need. Nothing is saved anywhere until you download in Step 3.</p>
+    </div>
+
+    <div class="card">
+      <h2>Brand &amp; contact</h2>
+      <div class="row">
+        <div><label>Brand name (e.g. RAGINI CANDLES)</label><input type="text" id="f-brand"></div>
+        <div><label>Owner name</label><input type="text" id="f-owner"></div>
+      </div>
+      <div class="row">
+        <div><label>Phone 1 (shown, e.g. +91 63919 45066)</label><input type="text" id="f-phone"></div>
+        <div><label>Phone 2 (shown)</label><input type="text" id="f-phone2"></div>
+      </div>
+      <label>WhatsApp order number (digits only, e.g. 916391945066)</label><input type="text" id="f-whatsapp">
+      <div class="row">
+        <div><label>Email</label><input type="text" id="f-email"></div>
+        <div><label>Location (shown)</label><input type="text" id="f-location"></div>
+      </div>
+      <label>SEO title</label><input type="text" id="f-seoTitle">
+      <label>SEO description</label><textarea id="f-seoDesc"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Festival offer banner (upar wali offer patti)</h2>
+      <p>Site ke sabse upar offer + countdown dikhta hai. Date nikal jaye to patti khud chhup jati hai.</p>
+      <label class="switch"><input type="checkbox" id="f-bannerEnabled"> Banner site par dikhao</label>
+      <div class="row">
+        <div><label>Offer text (English)</label><input type="text" id="f-bannerText"></div>
+        <div><label>Offer text (हिंदी)</label><input type="text" id="f-bannerTextHi"></div>
+      </div>
+      <div class="row">
+        <div><label>Offer ki last date-time</label><input type="datetime-local" id="f-bannerEnd"></div>
+        <div><label>Banner dabane par kahan jaye (e.g. #diwali, khaali = no link)</label><input type="text" id="f-bannerLink"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Price calculator &amp; bulk discount slabs</h2>
+      <p>Slab matlab: itne ya zyada carton par itna % off. Calculator khud sabse bada lagu slab chun leta hai.</p>
+      <div class="row">
+        <div><label>Candles per carton (default)</label><input type="number" id="f-perCarton" min="1"></div>
+        <div><label>Minimum cartons</label><input type="number" id="f-minCartons" min="1"></div>
+      </div>
+      <div id="slabsList"></div>
+      <button id="btnAddSlab" type="button">+ Add discount slab</button>
+    </div>
+
+    <div class="card">
+      <h2>Order form (site par order bharna)</h2>
+      <p>Customer apni details (naam, mobile, pata, pin code) aur candles ka stock (kaunsi candle, kitne carton) site par hi bharta hai — poora order ek hi WhatsApp message me aata hai. Stock ki list products + ON collections se khud banti hai, daam/discount calculator wale hi niyam se lagte hain.</p>
+      <label class="switch"><input type="checkbox" id="f-orderEnabled"> Order form site par dikhao (band karne par section + menu ka Order link chhup jayega)</label>
+      <div class="row">
+        <div><label>Chhoti heading / tag (English)</label><input type="text" id="f-orderTag"></div>
+        <div><label>Chhoti heading / tag (हिंदी)</label><input type="text" id="f-orderTagHi"></div>
+      </div>
+      <div class="row">
+        <div><label>Badi heading (English)</label><input type="text" id="f-orderTitle"></div>
+        <div><label>Badi heading (हिंदी)</label><input type="text" id="f-orderTitleHi"></div>
+      </div>
+      <label>Heading ke neeche wali line (English)</label><textarea id="f-orderSub"></textarea>
+      <label>Heading ke neeche wali line (हिंदी)</label><textarea id="f-orderSubHi"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Regular products <span class="pill" id="prodCount"></span></h2>
+      <p>Saal bhar wali candles. Price = ek carton ka daam ₹ me. MRP 0 rakho to kata hua daam nahi dikhega.</p>
+      <label class="switch"><input type="checkbox" id="f-showVariants"> Khushboo/size ke option site par dikhao (band karne par poori site se chhup jayenge)</label>
+      <div id="productsList" style="margin-top:14px"></div>
+      <button id="btnAddProduct" type="button">+ Add product (from template)</button>
+      <details><summary>Product template block (copy-paste this shape into SITE_DATA if you edit index.html by hand)</summary>
+<pre>{ id:"new-candle", image:"images/product-classic.jpg",
+  name:"New Candle", nameHi:"नई मोमबत्ती",
+  variant:"Variant line", variantHi:"वेरिएंट लाइन",
+  variants:[
+    { name:"Standard", nameHi:"मानक", priceDiff:0 },
+    { name:"Premium", nameHi:"प्रीमियम", priceDiff:200 }
+  ],
+  desc:"One-two lines about this candle.",
+  descHi:"इस मोमबत्ती के बारे में एक-दो लाइन।",
+  pricePerCarton:1499, mrpPerCarton:1999, badge:"", badgeHi:"",
+  keywords:["new","candle"] },</pre>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Seasonal collections (Diwali / Christmas / Wedding / Rakhi)</h2>
+      <p>Har collection ka apna on/off hai — season me ON, baad me OFF. Band collection site par dikhta hi nahi.</p>
+      <div id="collectionsList"></div>
+      <button id="btnAddCollection" type="button">+ Add collection (from template)</button>
+    </div>
+
+    <div class="card">
+      <h2>Factory video &amp; Map</h2>
+      <p>Factory video: YouTube link daalte hi section site par dikhega; link khaali ya switch OFF ho to section gayab. Map: Google Maps ka embed link (Maps → Share → "Embed a map" → src wala link).</p>
+      <label class="switch"><input type="checkbox" id="f-videoEnabled"> Factory video section dikhao</label>
+      <label>YouTube link (e.g. https://www.youtube.com/watch?v=XXXXXXXXXXX)</label>
+      <input type="url" id="f-videoLink" placeholder="Link khaali hai to section nahi dikhega">
+      <label class="switch" style="margin-top:16px"><input type="checkbox" id="f-mapEnabled"> Map section dikhao</label>
+      <label>Google Map embed link</label>
+      <input type="url" id="f-mapEmbed">
+    </div>
+
+    <div class="card">
+      <h2>Reviews <span class="pill">photo ke saath</span></h2>
+      <p>Abhi site par <b>SAMPLE</b> review lage hain (card par "Sample/नमूना" label dikhta hai) — asli customer feedback aaye to sample hata kar asli review jodo aur "Sample hai" wala tick hata do. Fake review ko asli bolkar kabhi mat dikhao. List khaali kar do to Reviews section gayab ho jayega.</p>
+      <div id="reviewsList"></div>
+      <button id="btnAddReview" type="button">+ Add real review</button>
+    </div>
+
+    <div class="card">
+      <h2>FAQ</h2>
+      <div id="faqList"></div>
+      <button id="btnAddFaq" type="button">+ Add question</button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card">
+      <h2>Step 3 — Download &amp; publish</h2>
+      <p>1) Download the updated file. 2) In GitHub, replace <code>public/index.html</code> with it and commit. 3) Netlify redeploys in 1–2 minutes.</p>
+      <div class="flex">
+        <button id="btnDownload" type="button">Download updated index.html</button>
+        <button id="btnBackup" type="button" class="ghost">Download SITE_DATA backup (.json)</button>
+      </div>
+      <p id="dlStatus" class="muted"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+let originalText = "";
+let blockStart = -1, blockEnd = -1;   // char range of the SITE_DATA { ... } object
+let DATA = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+/* ---------- load ---------- */
+function findBlock(text){
+  const m = text.match(/var\s+SITE_DATA\s*=\s*\{/);
+  if(!m) return null;
+  let j = text.indexOf("{", m.index), k = j, depth = 0, inStr = null, inLine = false, inBlock = false;
+  for(; k < text.length; k++){
+    const c = text[k], p = text[k-1];
+    if(inLine){ if(c === "\n") inLine = false; continue; }
+    if(inBlock){ if(c === "*" && p === "/") inBlock = false; continue; }
+    if(inStr){ if(c === inStr && p !== "\\") inStr = null; continue; }
+    if(c === "/" && text[k+1] === "/"){ inLine = true; continue; }
+    if(c === "/" && text[k+1] === "*"){ inBlock = true; continue; }
+    if(c === '"' || c === "'" || c === "`"){ inStr = c; continue; }
+    if(c === "{") depth++;
+    else if(c === "}"){
+      depth--;
+      if(depth === 0) return { start: j, end: k };
+    }
+  }
+  return null;
+}
+
+function loadText(text){
+  const b = findBlock(text);
+  if(!b){ $("loadStatus").innerHTML = '<span class="bad">SITE_DATA block not found in this file.</span>'; return; }
+  originalText = text; blockStart = b.start; blockEnd = b.end;
+  try { DATA = new Function("return (" + text.slice(b.start, b.end + 1) + ")")(); }
+  catch(e){ $("loadStatus").innerHTML = '<span class="bad">SITE_DATA could not be read: ' + esc(e.message) + '</span>'; return; }
+  DATA.products = DATA.products || [];
+  /* Seasonal collections: naya format collections[] hai. Purani file me
+     sirf diwali{} ho to use collection bana lete hain — data nahi tootta. */
+  if(!Array.isArray(DATA.collections)){
+    DATA.collections = DATA.diwali ? [{
+      id:"diwali", enabled:!!DATA.diwali.enabled, icon:"🪔",
+      tag:"Festival Special", tagHi:"त्योहार स्पेशल",
+      title:"Diwali collection", titleHi:"दीवाली कलेक्शन", sub:"", subHi:"",
+      products: DATA.diwali.products || []
+    }] : [];
+  }
+  DATA.collections.forEach(c => { c.products = c.products || []; });
+  DATA.festivalBanner = DATA.festivalBanner || { enabled:false, text:"", textHi:"", link:"", endDate:"" };
+  DATA.orderForm = DATA.orderForm || { enabled:true, tag:"Order Form", tagHi:"ऑर्डर फॉर्म",
+    title:"Fill details, choose your candles", titleHi:"जानकारी भरें, अपनी मोमबत्तियाँ चुनें", sub:"", subHi:"" };
+  DATA.factoryVideo = DATA.factoryVideo || { enabled:true, youtubeLink:"" };
+  DATA.map = DATA.map || { enabled:true, embedUrl:"" };
+  if(DATA.showVariants === undefined) DATA.showVariants = true;
+  DATA.calculator = DATA.calculator || { candlesPerCartonDefault:100, minCartons:1, discountSlabs:[] };
+  DATA.calculator.discountSlabs = DATA.calculator.discountSlabs || [];
+  DATA.reviews = DATA.reviews || [];
+  DATA.faq = DATA.faq || [];
+  const onCols = DATA.collections.filter(c => c.enabled).map(c => c.title || c.id).join(", ") || "koi nahi";
+  $("loadStatus").innerHTML = '<span class="ok">Loaded — ' + DATA.products.length + ' regular products, ' +
+    DATA.collections.length + ' seasonal collections (ON: ' + esc(onCols) + '), ' +
+    DATA.calculator.discountSlabs.length + ' discount slabs, ' + DATA.reviews.length + ' reviews.</span>';
+  $("editor").classList.remove("hidden");
+  renderAll();
+}
+
+$("fileInput").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => loadText(String(r.result));
+  r.readAsText(f);
+});
+$("btnFetch").addEventListener("click", () => {
+  fetch("../public/index.html").then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(loadText)
+    .catch(e => { $("loadStatus").innerHTML = '<span class="bad">Could not fetch ../public/index.html (' + esc(e.message) + '). Use the file picker instead — browsers block local file loading.</span>'; });
+});
+
+/* ---------- product editor (regular + har collection ke liye) ----------
+   listKey: "products" ya "col:0" (collection number) */
+function getProductList(listKey){
+  if(listKey === "products") return DATA.products;
+  const n = Number(String(listKey).split(":")[1]);
+  return (DATA.collections[n] && DATA.collections[n].products) || [];
+}
+function variantRows(listKey, p, i){
+  const vars = Array.isArray(p.variants) ? p.variants : [];
+  return '<label>Khushboo/size ke option (variants) — priceDiff = us option par carton daam me kitna zyada ₹</label>' +
+    vars.map((v, vi) =>
+      '<div class="row3">' +
+      '<div><label>Option (English)</label><input type="text" data-var="' + listKey + '|' + i + '|' + vi + '" data-vk="name" value="' + esc(v.name || "") + '"></div>' +
+      '<div><label>Option (हिंदी)</label><input type="text" data-var="' + listKey + '|' + i + '|' + vi + '" data-vk="nameHi" value="' + esc(v.nameHi || "") + '"></div>' +
+      '<div><label>Price fark ₹ (+/-)</label><input type="number" data-var="' + listKey + '|' + i + '|' + vi + '" data-vk="priceDiff" data-num="1" value="' + esc(v.priceDiff || 0) + '"></div>' +
+      '</div><div class="flex"><button type="button" class="danger" data-del-var="' + listKey + '|' + i + '|' + vi + '">Delete option</button></div>'
+    ).join("") +
+    '<div class="flex"><button type="button" class="ghost" data-add-var="' + listKey + '|' + i + '">+ Add khushboo/size option</button></div>';
+}
+function productEditor(listKey, p, i){
+  const a = 'data-list="' + listKey + '" data-i="' + i + '"';
+  return '<div class="item"><h3>' + esc(p.name || "Product") + '</h3>' +
+    '<div class="row"><div><label>Name (English)</label><input type="text" ' + a + ' data-k="name" value="' + esc(p.name) + '"></div>' +
+    '<div><label>Name (हिंदी)</label><input type="text" ' + a + ' data-k="nameHi" value="' + esc(p.nameHi || "") + '"></div></div>' +
+    '<div class="row"><div><label>Variant line (English)</label><input type="text" ' + a + ' data-k="variant" value="' + esc(p.variant || "") + '"></div>' +
+    '<div><label>Variant line (हिंदी)</label><input type="text" ' + a + ' data-k="variantHi" value="' + esc(p.variantHi || "") + '"></div></div>' +
+    variantRows(listKey, p, i) +
+    '<label>Description (English)</label><textarea ' + a + ' data-k="desc">' + esc(p.desc || "") + '</textarea>' +
+    '<label>Description (हिंदी)</label><textarea ' + a + ' data-k="descHi">' + esc(p.descHi || "") + '</textarea>' +
+    '<div class="row3"><div><label>Price per carton ₹</label><input type="number" ' + a + ' data-k="pricePerCarton" data-num="1" value="' + esc(p.pricePerCarton) + '"></div>' +
+    '<div><label>MRP per carton ₹ (0 = hide)</label><input type="number" ' + a + ' data-k="mrpPerCarton" data-num="1" value="' + esc(p.mrpPerCarton || 0) + '"></div>' +
+    '<div><label>Badge (photo par label)</label><input type="text" ' + a + ' data-k="badge" value="' + esc(p.badge || "") + '"></div></div>' +
+    '<label>Image path (e.g. images/product-classic.jpg)</label><input type="text" ' + a + ' data-k="image" value="' + esc(p.image || "") + '">' +
+    '<div class="flex"><button type="button" class="danger" data-del="' + listKey + '" data-i="' + i + '">Delete product</button></div></div>';
+}
+function bindProductEditors(){
+  document.querySelectorAll("[data-list]").forEach(el => el.addEventListener("input", () => {
+    const list = getProductList(el.dataset.list);
+    list[+el.dataset.i][el.dataset.k] = el.dataset.num ? (Number(el.value) || 0) : el.value;
+  }));
+  document.querySelectorAll("[data-del]").forEach(el => el.addEventListener("click", () => {
+    const list = getProductList(el.dataset.del);
+    if(confirm("Delete product \"" + list[+el.dataset.i].name + "\"?")){ list.splice(+el.dataset.i, 1); renderAll(); }
+  }));
+  document.querySelectorAll("[data-var]").forEach(el => el.addEventListener("input", () => {
+    const parts = el.dataset.var.split("|");
+    const p = getProductList(parts[0])[+parts[1]];
+    p.variants = p.variants || [];
+    p.variants[+parts[2]][el.dataset.vk] = el.dataset.num ? (Number(el.value) || 0) : el.value;
+  }));
+  document.querySelectorAll("[data-add-var]").forEach(el => el.addEventListener("click", () => {
+    const parts = el.dataset.addVar.split("|");
+    const p = getProductList(parts[0])[+parts[1]];
+    p.variants = p.variants || [];
+    p.variants.push({ name:"New option", nameHi:"नया विकल्प", priceDiff:0 });
+    renderAll();
+  }));
+  document.querySelectorAll("[data-del-var]").forEach(el => el.addEventListener("click", () => {
+    const parts = el.dataset.delVar.split("|");
+    const p = getProductList(parts[0])[+parts[1]];
+    if(p.variants) p.variants.splice(+parts[2], 1);
+    renderAll();
+  }));
+}
+function newProduct(){
+  return { id:"new-candle-" + Date.now(), image:"images/product-classic.jpg",
+    name:"New Candle", nameHi:"नई मोमबत्ती", variant:"", variantHi:"",
+    variants:[{ name:"Standard", nameHi:"मानक", priceDiff:0 }],
+    desc:"One-two lines about this candle.", descHi:"इस मोमबत्ती के बारे में एक-दो लाइन।",
+    pricePerCarton:1499, mrpPerCarton:0, badge:"", badgeHi:"", keywords:["candle"] };
+}
+function newCollection(){
+  return { id:"new-collection-" + Date.now(), enabled:false, icon:"🎉",
+    tag:"Festival Special", tagHi:"त्योहार स्पेशल",
+    title:"New collection", titleHi:"नया कलेक्शन", sub:"", subHi:"",
+    products:[newProduct()] };
+}
+
+/* ---------- render ---------- */
+function renderAll(){
+  $("f-brand").value = (DATA.brand && DATA.brand.name) || "";
+  $("f-owner").value = (DATA.brand && DATA.brand.owner) || "";
+  $("f-phone").value = (DATA.contact && DATA.contact.phoneDisplay) || "";
+  $("f-phone2").value = (DATA.contact && DATA.contact.phone2Display) || "";
+  $("f-whatsapp").value = (DATA.contact && DATA.contact.whatsapp) || "";
+  $("f-email").value = (DATA.contact && DATA.contact.email) || "";
+  $("f-location").value = (DATA.contact && DATA.contact.location) || "";
+  $("f-seoTitle").value = (DATA.seo && DATA.seo.title) || "";
+  $("f-seoDesc").value = (DATA.seo && DATA.seo.description) || "";
+
+  const fb = DATA.festivalBanner || {};
+  $("f-bannerEnabled").checked = !!fb.enabled;
+  $("f-bannerText").value = fb.text || "";
+  $("f-bannerTextHi").value = fb.textHi || "";
+  $("f-bannerLink").value = fb.link || "";
+  $("f-bannerEnd").value = (fb.endDate || "").slice(0, 16);
+  $("f-showVariants").checked = DATA.showVariants !== false;
+  const of = DATA.orderForm || {};
+  $("f-orderEnabled").checked = !!of.enabled;
+  $("f-orderTag").value = of.tag || "";
+  $("f-orderTagHi").value = of.tagHi || "";
+  $("f-orderTitle").value = of.title || "";
+  $("f-orderTitleHi").value = of.titleHi || "";
+  $("f-orderSub").value = of.sub || "";
+  $("f-orderSubHi").value = of.subHi || "";
+  $("f-videoEnabled").checked = !!(DATA.factoryVideo && DATA.factoryVideo.enabled);
+  $("f-videoLink").value = (DATA.factoryVideo && DATA.factoryVideo.youtubeLink) || "";
+  $("f-mapEnabled").checked = !!(DATA.map && DATA.map.enabled);
+  $("f-mapEmbed").value = (DATA.map && DATA.map.embedUrl) || "";
+
+  $("f-perCarton").value = DATA.calculator.candlesPerCartonDefault || 100;
+  $("f-minCartons").value = DATA.calculator.minCartons || 1;
+  $("slabsList").innerHTML = DATA.calculator.discountSlabs.map((s, i) =>
+    '<div class="item"><div class="row"><div><label>Itne ya zyada carton (min cartons)</label>' +
+    '<input type="number" data-slab="' + i + '" data-k="minCartons" value="' + esc(s.minCartons) + '"></div>' +
+    '<div><label>Kitna % off (percent off)</label>' +
+    '<input type="number" data-slab="' + i + '" data-k="percentOff" value="' + esc(s.percentOff) + '"></div></div>' +
+    '<div class="flex"><span class="muted">' + esc(s.minCartons) + '+ cartons = ' + esc(s.percentOff) + '% OFF</span>' +
+    '<button type="button" class="danger" data-del-slab="' + i + '">Delete slab</button></div></div>'
+  ).join("");
+  document.querySelectorAll("[data-slab]").forEach(el => el.addEventListener("input", () => {
+    DATA.calculator.discountSlabs[+el.dataset.slab][el.dataset.k] = Number(el.value) || 0;
+  }));
+  document.querySelectorAll("[data-del-slab]").forEach(el => el.addEventListener("click", () => {
+    DATA.calculator.discountSlabs.splice(+el.dataset.delSlab, 1); renderAll();
+  }));
+
+  $("prodCount").textContent = DATA.products.length + " products";
+  $("productsList").innerHTML = DATA.products.map((p, i) => productEditor("products", p, i)).join("");
+
+  $("collectionsList").innerHTML = DATA.collections.map((c, ci) => {
+    const a = 'data-col="' + ci + '"';
+    return '<div class="item"><h3>' + esc((c.icon ? c.icon + " " : "") + (c.title || c.id)) +
+      '<span class="pill">' + (c.enabled ? "ON" : "OFF") + '</span></h3>' +
+      '<label class="switch"><input type="checkbox" data-col-enabled="' + ci + '"' + (c.enabled ? " checked" : "") +
+      '> Yeh collection site par dikhao</label>' +
+      '<div class="row3"><div><label>Collection id (chhota naam, e.g. diwali)</label><input type="text" ' + a + ' data-ck="id" value="' + esc(c.id) + '"></div>' +
+      '<div><label>Icon (emoji)</label><input type="text" ' + a + ' data-ck="icon" value="' + esc(c.icon || "") + '"></div>' +
+      '<div><label>Tag (English)</label><input type="text" ' + a + ' data-ck="tag" value="' + esc(c.tag || "") + '"></div></div>' +
+      '<div class="row"><div><label>Title (English)</label><input type="text" ' + a + ' data-ck="title" value="' + esc(c.title || "") + '"></div>' +
+      '<div><label>Title (हिंदी)</label><input type="text" ' + a + ' data-ck="titleHi" value="' + esc(c.titleHi || "") + '"></div></div>' +
+      '<label>Sub line (English)</label><textarea ' + a + ' data-ck="sub">' + esc(c.sub || "") + '</textarea>' +
+      '<label>Sub line (हिंदी)</label><textarea ' + a + ' data-ck="subHi">' + esc(c.subHi || "") + '</textarea>' +
+      '<p class="muted" style="margin-top:12px"><b>Is collection ke products:</b></p>' +
+      c.products.map((p, i) => productEditor("col:" + ci, p, i)).join("") +
+      '<div class="flex"><button type="button" data-add-col-product="' + ci + '">+ Add product in this collection</button>' +
+      '<button type="button" class="danger" data-del-collection="' + ci + '">Delete collection</button></div></div>';
+  }).join("");
+  document.querySelectorAll("[data-col]").forEach(el => el.addEventListener("input", () => {
+    DATA.collections[+el.dataset.col][el.dataset.ck] = el.value;
+  }));
+  document.querySelectorAll("[data-col-enabled]").forEach(el => el.addEventListener("change", () => {
+    DATA.collections[+el.dataset.colEnabled].enabled = el.checked; renderAll();
+  }));
+  document.querySelectorAll("[data-add-col-product]").forEach(el => el.addEventListener("click", () => {
+    DATA.collections[+el.dataset.addColProduct].products.push(newProduct()); renderAll();
+  }));
+  document.querySelectorAll("[data-del-collection]").forEach(el => el.addEventListener("click", () => {
+    const c = DATA.collections[+el.dataset.delCollection];
+    if(confirm("Delete poora collection \"" + (c.title || c.id) + "\"?")){ DATA.collections.splice(+el.dataset.delCollection, 1); renderAll(); }
+  }));
+  bindProductEditors();
+
+  $("reviewsList").innerHTML = DATA.reviews.length ? DATA.reviews.map((r, i) =>
+    '<div class="item"><h3>' + esc(r.name || "Review") + '</h3>' +
+    '<div class="row3"><div><label>Name</label><input type="text" data-rev="' + i + '" data-k="name" value="' + esc(r.name) + '"></div>' +
+    '<div><label>Place / city</label><input type="text" data-rev="' + i + '" data-k="place" value="' + esc(r.place || "") + '"></div>' +
+    '<div><label>Stars (1-5)</label><input type="number" min="1" max="5" data-rev="' + i + '" data-k="stars" data-num="1" value="' + esc(r.stars || 5) + '"></div></div>' +
+    '<div class="row"><div><label>Photo path (e.g. images/gallery-1.jpg, khaali = no photo)</label>' +
+    '<input type="text" data-rev="' + i + '" data-k="photo" value="' + esc(r.photo || "") + '"></div>' +
+    '<div><label class="switch" style="margin-top:26px"><input type="checkbox" data-rev-sample="' + i + '"' +
+    (r.sample ? " checked" : "") + '> Sample hai (card par "Sample" label dikhega)</label></div></div>' +
+    '<label>Review text (asli shabd)</label><textarea data-rev="' + i + '" data-k="text">' + esc(r.text || "") + '</textarea>' +
+    '<label>Review text (हिंदी)</label><textarea data-rev="' + i + '" data-k="textHi">' + esc(r.textHi || "") + '</textarea>' +
+    '<div class="flex"><button type="button" class="danger" data-del-rev="' + i + '">Delete review</button></div></div>'
+  ).join("") : '<p class="muted">Abhi koi review nahi hai — Reviews section site par chhupa rahega.</p>';
+  document.querySelectorAll("[data-rev]").forEach(el => el.addEventListener("input", () => {
+    DATA.reviews[+el.dataset.rev][el.dataset.k] = el.dataset.num ? (Number(el.value) || 5) : el.value;
+  }));
+  document.querySelectorAll("[data-rev-sample]").forEach(el => el.addEventListener("change", () => {
+    DATA.reviews[+el.dataset.revSample].sample = el.checked;
+  }));
+  document.querySelectorAll("[data-del-rev]").forEach(el => el.addEventListener("click", () => {
+    DATA.reviews.splice(+el.dataset.delRev, 1); renderAll();
+  }));
+
+  $("faqList").innerHTML = DATA.faq.map((f, i) =>
+    '<div class="item"><h3>' + esc(f.q || "Question") + '</h3>' +
+    '<label>Question (English)</label><input type="text" data-faq="' + i + '" data-k="q" value="' + esc(f.q) + '">' +
+    '<label>Question (हिंदी)</label><input type="text" data-faq="' + i + '" data-k="qHi" value="' + esc(f.qHi || "") + '">' +
+    '<label>Answer (English)</label><textarea data-faq="' + i + '" data-k="a">' + esc(f.a || "") + '</textarea>' +
+    '<label>Answer (हिंदी)</label><textarea data-faq="' + i + '" data-k="aHi">' + esc(f.aHi || "") + '</textarea>' +
+    '<div class="flex"><button type="button" class="danger" data-del-faq="' + i + '">Delete question</button></div></div>'
+  ).join("");
+  document.querySelectorAll("[data-faq]").forEach(el => el.addEventListener("input", () => {
+    DATA.faq[+el.dataset.faq][el.dataset.k] = el.value;
+  }));
+  document.querySelectorAll("[data-del-faq]").forEach(el => el.addEventListener("click", () => {
+    DATA.faq.splice(+el.dataset.delFaq, 1); renderAll();
+  }));
+}
+
+$("btnAddSlab").addEventListener("click", () => {
+  DATA.calculator.discountSlabs.push({ minCartons: 10, percentOff: 10 }); renderAll();
+});
+$("btnAddProduct").addEventListener("click", () => { DATA.products.push(newProduct()); renderAll(); });
+$("btnAddCollection").addEventListener("click", () => { DATA.collections.push(newCollection()); renderAll(); });
+$("btnAddReview").addEventListener("click", () => {
+  DATA.reviews.push({ name:"Customer name", place:"City", stars:5, photo:"", sample:false,
+    text:"Asli feedback yahan likho.", textHi:"" }); renderAll();
+});
+$("btnAddFaq").addEventListener("click", () => {
+  DATA.faq.push({ q:"New question?", qHi:"नया सवाल?", a:"Answer here.", aHi:"जवाब यहाँ।" }); renderAll();
+});
+
+/* ---------- serialize SITE_DATA back to JS ---------- */
+function jsString(s){ return JSON.stringify(String(s ?? "")); }
+function isIdent(k){ return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k); }
+function stringifyJS(v, ind){
+  const pad = "  ".repeat(ind), pad2 = "  ".repeat(ind + 1);
+  if(v === null || v === undefined) return "null";
+  if(typeof v === "number" || typeof v === "boolean") return String(v);
+  if(typeof v === "string") return jsString(v);
+  if(Array.isArray(v)){
+    if(!v.length) return "[]";
+    return "[\n" + v.map(x => pad2 + stringifyJS(x, ind + 1)).join(",\n") + "\n" + pad + "]";
+  }
+  const keys = Object.keys(v);
+  if(!keys.length) return "{}";
+  return "{\n" + keys.map(k => pad2 + (isIdent(k) ? k : jsString(k)) + ": " + stringifyJS(v[k], ind + 1)).join(",\n") + "\n" + pad + "}";
+}
+
+function collect(){
+  DATA.brand = DATA.brand || {};
+  DATA.brand.name = $("f-brand").value.trim();
+  DATA.brand.owner = $("f-owner").value.trim();
+  DATA.contact = DATA.contact || {};
+  DATA.contact.phoneDisplay = $("f-phone").value.trim();
+  DATA.contact.phone2Display = $("f-phone2").value.trim();
+  DATA.contact.phone = "+" + $("f-phone").value.replace(/\D/g, "");
+  DATA.contact.phone2 = "+" + $("f-phone2").value.replace(/\D/g, "");
+  DATA.contact.whatsapp = $("f-whatsapp").value.replace(/\D/g, "");
+  DATA.contact.email = $("f-email").value.trim();
+  DATA.contact.location = $("f-location").value.trim();
+  DATA.seo = DATA.seo || {};
+  DATA.seo.title = $("f-seoTitle").value.trim();
+  DATA.seo.description = $("f-seoDesc").value.trim();
+  DATA.calculator.candlesPerCartonDefault = Math.max(1, Number($("f-perCarton").value) || 100);
+  DATA.calculator.minCartons = Math.max(1, Number($("f-minCartons").value) || 1);
+  DATA.calculator.discountSlabs = DATA.calculator.discountSlabs
+    .filter(s => s.minCartons > 0)
+    .sort((a, b) => a.minCartons - b.minCartons);
+  DATA.showVariants = $("f-showVariants").checked;
+  DATA.festivalBanner = {
+    enabled: $("f-bannerEnabled").checked,
+    text: $("f-bannerText").value.trim(),
+    textHi: $("f-bannerTextHi").value.trim(),
+    link: $("f-bannerLink").value.trim(),
+    endDate: $("f-bannerEnd").value
+  };
+  DATA.factoryVideo = {
+    enabled: $("f-videoEnabled").checked,
+    youtubeLink: $("f-videoLink").value.trim()
+  };
+  DATA.orderForm = {
+    enabled: $("f-orderEnabled").checked,
+    tag: $("f-orderTag").value.trim(),
+    tagHi: $("f-orderTagHi").value.trim(),
+    title: $("f-orderTitle").value.trim(),
+    titleHi: $("f-orderTitleHi").value.trim(),
+    sub: $("f-orderSub").value.trim(),
+    subHi: $("f-orderSubHi").value.trim()
+  };
+  DATA.map = {
+    enabled: $("f-mapEnabled").checked,
+    embedUrl: $("f-mapEmbed").value.trim()
+  };
+  /* Purani engine wali file me bhi Diwali chale, isliye diwali mirror sync.
+     Nayi site collections[] ko hi asal maanti hai. */
+  const dc = DATA.collections.find(c => c.id === "diwali");
+  if(dc) DATA.diwali = { enabled: !!dc.enabled, products: dc.products };
+  else delete DATA.diwali;
+}
+
+function downloadFile(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/html" }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+$("btnDownload").addEventListener("click", () => {
+  collect();
+  const note = "/* NOTE: this SITE_DATA block was regenerated by admin/admin.html. " +
+    "The original in-block Hindi comments were replaced — the site works exactly the same. " +
+    "To keep the comments, edit SITE_DATA by hand in index.html instead (see README.md). */\n";
+  const rebuilt = stringifyJS(DATA, 0);
+  const out = originalText.slice(0, blockStart) + note + rebuilt + originalText.slice(blockEnd + 1);
+  downloadFile("index.html", out);
+  $("dlStatus").innerHTML = '<span class="ok">Downloaded updated index.html. Now replace public/index.html in GitHub with this file and commit — Netlify redeploys in 1–2 minutes.</span>';
+});
+$("btnBackup").addEventListener("click", () => {
+  collect();
+  downloadFile("site-data-backup.json", JSON.stringify(DATA, null, 2));
+  $("dlStatus").textContent = "SITE_DATA backup (.json) downloaded.";
+});
+</script>
+</body>
+</html>

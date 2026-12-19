@@ -1,0 +1,13 @@
+{
+  "name": "Ragini Candles — Premium Candle Manufacturing",
+  "short_name": "Ragini Candles",
+  "description": "Classic, scented and Diwali candles in wholesale cartons. Order on WhatsApp.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07050e",
+  "theme_color": "#120c22",
+  "icons": [
+    { "src": "images/logo.png", "sizes": "600x600", "type": "image/png", "purpose": "any" }
+  ]
+}

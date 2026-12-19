@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Ragini Candles logo">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d47a"/>
+      <stop offset="1" stop-color="#d4af37"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="584" height="584" rx="150" fill="url(#gold)"/>
+  <text x="300" y="316" text-anchor="middle" dominant-baseline="middle"
+        font-family="Sora, Manrope, Arial, sans-serif" font-size="300" font-weight="800"
+        letter-spacing="-6" fill="#1a1026">RC</text>
+</svg>
